@@ -907,27 +907,33 @@ func (p *parser) skipSelectorArgument() bool {
 	var closers []byte
 	for p.i < len(p.s) {
 		c := p.s[p.i]
-		switch {
-		case c == '/' && strings.HasPrefix(p.s[p.i:], "/*"):
-			if !p.skipWhitespace() {
-				return false // The comment is unterminated.
+		switch c {
+		case '/':
+			if strings.HasPrefix(p.s[p.i:], "/*") {
+				if !p.skipWhitespace() {
+					return false // The comment is unterminated.
+				}
+				continue
 			}
-			continue
-		case c == '\\':
+		case '\\':
 			p.i++
-		case c == '"' || c == '\'':
+		case '"', '\'':
 			if _, err := p.parseString(); err != nil {
 				return false
 			}
 			continue
-		case c == '(':
+		case '(':
 			closers = append(closers, ')')
-		case c == '[':
+		case '[':
 			closers = append(closers, ']')
-		case len(closers) > 0 && c == closers[len(closers)-1]:
-			closers = closers[:len(closers)-1]
-		case len(closers) == 0 && (c == ',' || c == ')'):
-			return true
+		case ')', ']', ',':
+			if n := len(closers); n != 0 {
+				if c == closers[n-1] {
+					closers = closers[:n-1]
+				}
+			} else if c != ']' {
+				return true
+			}
 		}
 		p.i++
 	}
