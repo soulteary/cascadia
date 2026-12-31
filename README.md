@@ -122,7 +122,7 @@ continue to use the scan-based APIs; indexed queries and result-storage reuse
 are opt-in additions.
 
 To adopt the fork, change imports from `github.com/andybalholm/cascadia` to
-`github.com/soulteary/cascadia`. The module requires Go 1.26 or later. Tests
+`github.com/soulteary/cascadia`. The module requires Go 1.27.5 or later. Tests
 cover existing selector behavior, and differential fuzzing compares indexed
 results with the scan engine, including document order and nil results.
 This evidence supports API compatibility but does not establish equivalence
